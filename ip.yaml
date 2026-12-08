@@ -1,0 +1,77 @@
+name: to2610-whisper
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: sv
+identity:
+  slug: to2610-whisper
+  display_name: Chinese Whisper-Tiny speech shuttle
+  category: soc
+  subcategories:
+  - audio
+  - npu
+  maturity: simulated
+  summary: MPC-Frame Chinese speech recognition shuttle wrapping the Whisper-Tiny Log-Mel and INT4/INT8 Transformer IP.
+contract:
+  version: 1
+  ctrl:
+    shape: none
+    aw: 32
+    dw: 32
+deps:
+  whisper: ^0.1
+emit:
+- kind: foreign
+  lang: sv
+  top: to2610_whisper
+  rtl:
+  - rtl/whisper_core.sv
+  - rtl/to2610_whisper.sv
+  clock:
+    port: clk
+  reset:
+    port: rst_n
+    active: low
+    sync: false
+  ports:
+  - endpoint: audio_io
+    kind: physical
+    type: WhisperStreamIO
+    map:
+      start_i: start_i
+      busy_o: busy_o
+      done_o: done_o
+      out_valid_o: out_valid_o
+      out_tok_o: out_tok_o
+      out_logit_o: out_logit_o
+      best_tok_o: best_tok_o
+asic:
+  top: to2610_whisper
+  frame: mpc
+  mhz: 50
+  flow: syn_sta
+  pads:
+  - cfg_we
+  - cfg_addr
+  - cfg_wdata
+  - pcm_we
+  - pcm_addr
+  - pcm_wdata
+  - start_i
+  - busy_o
+  - done_o
+  - out_valid_o
+  - out_tok_o
+  - out_logit_o
+  - best_tok_o
+tasks:
+  chip:
+    desc: Run MPC-Frame Verilator end-to-end Chinese Whisper verification
+    run: bash htest/chip.sh {{out}}
+    timeout: 600
+test:
+  upstream:
+  - { name: chip, task: chip, timeout: 600 }
+targets:
+  foreign:
+    driver: foreign
